@@ -1,0 +1,14 @@
+name: Déposer l'APK
+on: { push: { branches: [depot-apk], paths: ['.github/workflows/depot.yml'] } }
+permissions: { contents: write }
+jobs:
+  depot:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', TITRE: "PokéRogue delta23", NOTES: "Mises à jour sans réinstaller, un seul starter en Nuzlocke, nouvelles icônes Delta, tailles corrigées." }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat part-* > PokeRogue-delta23-1120326.apk
+          echo "7b93b069ef7dd4c47525747d4380594c87c0298022fd0b1b5ce278e37374f98d  PokeRogue-delta23-1120326.apk" | sha256sum -c
+          gh release create v1.12.3.3-delta23 PokeRogue-delta23-1120326.apk --target main --title "$TITRE" --notes "$NOTES"
+          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/depot-apk"
